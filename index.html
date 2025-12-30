@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background-color: #f2f2f2;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+.board-container {
+    position: relative;
+    display: inline-block;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 5px;
+    margin-top: 30px;
+}
+
+.cell {
+    width: 100px;
+    height: 100px;
+    background: white;
+    border: 2px solid #333;
+    font-size: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.line {
+    position: absolute;
+    background: red;
+    height: 5px;
+    width: 0;
+    top: 0;
+    left: 0;
+    transform-origin: left;
+    transition: width 0.4s ease;
+}
+
+.status {
+    margin-top: 20px;
+    font-size: 18px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 8px 15px;
+    font-size: 16px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<div class="board-container">
+    <div class="line" id="winLine"></div>
+
+    <div class="board">
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+    </div>
+</div>
+
+<div class="status">Current Player: X</div>
+<button onclick="resetGame()">Restart</button>
+
+<script>
+let currentPlayer = "X";
+let gameOver = false;
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.querySelector(".status");
+const winLine = document.getElementById("winLine");
+
+const winPatterns = [
+    [0,1,2,"row",0],
+    [3,4,5,"row",1],
+    [6,7,8,"row",2],
+    [0,3,6,"col",0],
+    [1,4,7,"col",1],
+    [2,5,8,"col",2],
+    [0,4,8,"diag",0],
+    [2,4,6,"diag",1]
+];
+
+cells.forEach((cell, index) => {
+    cell.addEventListener("click", () => {
+        if (cell.textContent !== "" || gameOver) return;
+
+        cell.textContent = currentPlayer;
+
+        if (checkWin()) {
+            statusText.textContent = currentPlayer + " Wins!";
+            gameOver = true;
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = "Current Player: " + currentPlayer;
+    });
+});
+
+function checkWin() {
+    for (let pattern of winPatterns) {
+        const [a,b,c,type,pos] = pattern;
+        if (
+            cells[a].textContent === currentPlayer &&
+            cells[b].textContent === currentPlayer &&
+            cells[c].textContent === currentPlayer
+        ) {
+            drawLine(type, pos);
+            return true;
+        }
+    }
+    return false;
+}
+
+function drawLine(type, pos) {
+    if (type === "row") {
+        winLine.style.top = (pos * 105 + 50) + "px";
+        winLine.style.left = "0";
+        winLine.style.width = "320px";
+        winLine.style.transform = "rotate(0deg)";
+    }
+
+    if (type === "col") {
+        winLine.style.left = (pos * 105 + 50) + "px";
+        winLine.style.top = "0";
+        winLine.style.width = "320px";
+        winLine.style.transform = "rotate(90deg)";
+    }
+
+    if (type === "diag" && pos === 0) {
+        winLine.style.top = "0";
+        winLine.style.left = "0";
+        winLine.style.width = "450px";
+        winLine.style.transform = "rotate(45deg)";
+    }
+
+    if (type === "diag" && pos === 1) {
+        winLine.style.top = "320px";
+        winLine.style.left = "0";
+        winLine.style.width = "450px";
+        winLine.style.transform = "rotate(-45deg)";
+    }
+}
+
+function resetGame() {
+    cells.forEach(cell => cell.textContent = "");
+    currentPlayer = "X";
+    gameOver = false;
+    statusText.textContent = "Current Player: X";
+    winLine.style.width = "0";
+}
+</script>
+
+</body>
+</html>
